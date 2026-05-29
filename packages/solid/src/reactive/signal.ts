@@ -616,6 +616,13 @@ export function createResource<T, S, R>(
       resolved ? "ready" : "unresolved"
     );
 
+  onCleanup(() => {
+    for (const c of contexts.keys()) c.decrement?.();
+    contexts.clear();
+    if (Transition && pr) Transition.promises.delete(pr);
+    pr = null;
+  });
+
   if (sharedConfig.context) {
     id = `${sharedConfig.context.id}${sharedConfig.context.count++}`;
     let v;
